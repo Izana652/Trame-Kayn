@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kido Community | Trame Kido</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;900&family=Shojumaru&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #c40000;
+            --primary-glow: rgba(196, 0, 0, 0.4);
+            --dark: #050505;
+            --card-bg: rgba(10, 10, 10, 0.85);
+            /* Courbe de fluidité ultra-lisse (Quintic) */
+            --transition: all 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        /* --- SYSTÈME AUDIO --- */
+        .audio-container {
+            position: fixed; bottom: 30px; left: 30px;
+            z-index: 2000; display: flex; align-items: center;
+            backface-visibility: hidden;
+            transform: translate3d(0,0,0);
+        }
+
+        .music-control {
+            display: flex; align-items: center;
+            background: rgba(0,0,0,0.85); padding: 12px 20px;
+            border-radius: 50px; border: 1px solid var(--primary);
+            cursor: pointer; transition: var(--transition);
+            box-shadow: 0 0 15px var(--primary-glow);
+            backdrop-filter: blur(5px);
+            will-change: transform, box-shadow;
+        }
+
+        .volume-popout {
+            position: absolute; bottom: 65px; left: 15px;
+            background: rgba(0,0,0,0.9); border: 1px solid var(--primary);
+            padding: 15px 8px; border-radius: 20px;
+            opacity: 0; visibility: hidden;
+            transition: var(--transition);
+            transform: translateY(15px) translate3d(0,0,0);
+            display: flex; flex-direction: column; align-items: center; gap: 8px;
+        }
+
+        .audio-container:hover .volume-popout { opacity: 1; visibility: visible; transform: translateY(0); }
+
+        .volume-slider {
+            -webkit-appearance: none; width: 80px; height: 4px;
+            background: #333; border-radius: 5px; transform: rotate(-90deg);
+            margin: 40px 0; outline: none; cursor: pointer;
+        }
+
+        .volume-slider::-webkit-slider-thumb {
+            -webkit-appearance: none; width: 14px; height: 14px;
+            background: var(--primary); border-radius: 50%; box-shadow: 0 0 5px var(--primary);
+        }
+
+        .music-control i { color: var(--primary); font-size: 1.2rem; margin-right: 12px; width: 20px; text-align: center; }
+        .music-text { font-family: 'Shojumaru', cursive; font-size: 0.75rem; color: white; letter-spacing: 1px; }
+        
+        .bars { display: flex; align-items: flex-end; gap: 3px; height: 18px; margin-left: 12px; }
+        .bar { width: 3px; background: var(--primary); height: 3px; transition: 0.3s; }
+        .playing .bar { animation: sound 1s infinite alternate; }
+        .bar:nth-child(2) { animation-delay: 0.2s; }
+        .bar:nth-child(3) { animation-delay: 0.4s; }
+        @keyframes sound { 0% { height: 3px; } 100% { height: 18px; } }
+
+        /* --- BASE CSS --- */
+        * { margin: 0; padding: 0; box-sizing: border-box; scroll-behavior: smooth; }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--dark); }
+        ::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 10px; }
+
+        body {
+            background-color: var(--dark);
+            background-image: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.9)), 
+                              url("https://cdn.discordapp.com/attachments/1303343007214604388/1491350856514142219/BannerKidocommu1.png?ex=69d76038&is=69d60eb8&hm=c765aacec18a1407404c78e57be9718e88796f22b16ab76fe7adac1f5da72999&");
+            background-size: cover; background-position: center; background-attachment: fixed;
+            color: #e0e0e0; font-family: 'Noto Sans JP', sans-serif; overflow-x: hidden;
+        }
+
+        header {
+            position: fixed; width: 100%; padding: 20px 50px;
+            display: flex; justify-content: space-between; align-items: center;
+            z-index: 1000; background: rgba(0,0,0,0.8); backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(196, 0, 0, 0.3); transition: var(--transition);
+            transform: translate3d(0,0,0);
+            will-change: padding, background;
+        }
+
+        .logo-top { height: 50px; filter: drop-shadow(0 0 10px var(--primary-glow)); }
+        nav ul { display: flex; list-style: none; gap: 35px; }
+        nav ul li a { text-decoration: none; color: rgba(255,255,255,0.8); font-weight: bold; text-transform: uppercase; font-size: 0.9rem; font-family: 'Shojumaru', cursive; transition: var(--transition); letter-spacing: 1px; }
+        nav ul li a:hover { color: var(--primary); text-shadow: 0 0 10px var(--primary); }
+
+        .hero { height: 70vh; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding-top: 100px; }
+        .banniere-img { 
+            max-width: 90%; width: 500px; margin-bottom: 20px; 
+            filter: drop-shadow(0 0 30px var(--primary-glow)); 
+            transform: translate3d(0,0,0);
+        }
+        .hero-subtitle { font-size: clamp(0.8rem, 3vw, 1.2rem); letter-spacing: 4px; color: var(--primary); font-weight: 900; text-transform: uppercase; animation: pulse 3s infinite; }
+
+        @keyframes pulse { 0% { opacity: 0.6; transform: scale(1); } 50% { opacity: 1; transform: scale(1.02); } 100% { opacity: 0.6; transform: scale(1); } }
+
+        .main-section { padding: 60px 8% 100px 8%; }
+        .lore-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 30px; }
+        
+        .clickable-card { 
+            background: var(--card-bg); border: 1px solid rgba(255,255,255,0.05); padding: 50px 30px; 
+            text-align: center; cursor: pointer; transition: var(--transition); text-decoration: none; 
+            color: inherit; display: block; border-radius: 12px; position: relative; overflow: hidden;
+            transform: translate3d(0,0,0);
+            will-change: transform, box-shadow, background;
+        }
+        .clickable-card:hover { 
+            border-color: var(--primary); 
+            transform: translate3d(0, -12px, 0); 
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.8), 0 0 25px var(--primary-glow); 
+            background: rgba(15, 15, 15, 0.95); 
+        }
+        
+        .logo-img { 
+            width: 80px; height: 80px; margin-bottom: 25px; object-fit: contain; 
+            filter: drop-shadow(0 0 10px var(--primary-glow)); transition: var(--transition);
+            will-change: transform, filter;
+        }
+        .logo-revive { border-radius: 50%; object-fit: cover; }
+        .clickable-card:hover .logo-img { transform: scale(1.1) translate3d(0,0,0); filter: drop-shadow(0 0 15px var(--primary)); }
+        .clickable-card h3 { font-family: 'Shojumaru', cursive; margin-bottom: 15px; color: white; font-size: 1.3rem; }
+
+        /* --- DÉTAILS --- */
+        .details-section { padding: 100px 5%; display: none; }
+        .details-section:target { display: block; animation: slideUp 0.7s cubic-bezier(0.23, 1, 0.32, 1) forwards; }
+        .content-box { 
+            max-width: 1000px; margin: 0 auto; background: rgba(5, 5, 5, 0.98); 
+            padding: clamp(30px, 5vw, 60px); border: 1px solid rgba(196, 0, 0, 0.3); 
+            border-top: 5px solid var(--primary); line-height: 1.8; border-radius: 15px; 
+            box-shadow: 0 30px 60px rgba(0,0,0,0.9); position: relative;
+            transform: translate3d(0,0,0);
+        }
+        .deco-corner { position: absolute; top: 10px; right: 10px; width: 80px; opacity: 0.6; pointer-events: none; }
+        .content-box h2 { font-family: 'Shojumaru', cursive; color: var(--primary); margin-bottom: 35px; text-align: center; font-size: 2rem; }
+        .highlight { color: var(--primary); font-weight: bold; background: rgba(196, 0, 0, 0.1); padding: 2px 6px; border-radius: 4px; }
+        .btn-close { 
+            display: inline-block; margin-top: 40px; text-decoration: none; color: white; 
+            font-family: 'Shojumaru', cursive; border: 1px solid var(--primary); padding: 12px 35px; 
+            transition: var(--transition); border-radius: 5px; background: transparent;
+            will-change: transform, background;
+        }
+        .btn-close:hover { background: var(--primary); box-shadow: 0 0 20px var(--primary); transform: scale(1.05) translate3d(0,0,0); }
+
+        .share-btn { 
+            position: fixed; bottom: 30px; right: 30px; z-index: 2000; cursor: pointer; 
+            transition: var(--transition); transform: translate3d(0,0,0);
+            will-change: transform;
+        }
+        .share-btn img { width: 60px; filter: drop-shadow(0 0 10px var(--primary)); }
+        .share-btn:hover { transform: scale(1.15) rotate(5deg) translate3d(0,0,0); }
+
+        video { width: 100%; border-radius: 8px; border: 1px solid rgba(196, 0, 0, 0.3); margin-top: 20px; }
+
+        @keyframes slideUp { 
+            from { opacity: 0; transform: translate3d(0, 50px, 0); } 
+            to { opacity: 1; transform: translate3d(0, 0, 0); } 
+        }
+        
+        footer { padding: 50px; text-align: center; border-top: 1px solid rgba(255,255,255,0.05); color: #555; font-size: 0.8rem; letter-spacing: 1px; }
+
+        @media (max-width: 768px) {
+            header { padding: 15px 20px; }
+            .audio-container { bottom: 100px; left: 20px; }
+            .volume-popout { display: none; }
+            nav ul { gap: 15px; }
+        }
+    </style>
+</head>
+<body>
+
+    <audio id="bg-audio" loop>
+        <source src="https://cdn.discordapp.com/attachments/1303343007214604388/1491366494603575306/Kaaris_-_Zoo_-_Clip_officiel.mp3?ex=69d76ec8&is=69d61d48&hm=dbe9f379cece89d67370129d2dc45c22be8177be1536103fe95928e9f310da3e&" type="audio/mpeg">
+    </audio>
+
+    <div class="audio-container">
+        <div class="volume-popout">
+            <i class="fas fa-volume-up" style="color:var(--primary); font-size: 0.7rem;"></i>
+            <input type="range" class="volume-slider" id="volume-slider" min="0" max="1" step="0.01" value="0.5">
+            <i class="fas fa-volume-down" style="color:var(--primary); font-size: 0.7rem;"></i>
+        </div>
+        <div class="music-control" id="music-toggle">
+            <i class="fas fa-play" id="music-icon"></i>
+            <span class="music-text" id="music-label">ACTIVER L'AMBIANCE</span>
+            <div class="bars" id="music-bars">
+                <div class="bar"></div><div class="bar"></div><div class="bar"></div>
+            </div>
+        </div>
+    </div>
+
+    <header id="navbar">
+        <a href="#home">
+            <img src="https://cdn.discordapp.com/attachments/1303343007214604388/1491349210094895195/kido_logo_2.png?ex=69d75eaf&is=69d60d2f&hm=aebe2b28d6fb48a827ba844e4ad0f156ccc69fc2a9f00cb8c7fa741bada70329&" alt="Kido Logo" class="logo-top">
+        </a>
+        <nav>
+            <ul>
+                <li><a href="#home">Accueil</a></li>
+                <li><a href="#lore">Projets</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <div class="share-btn" onclick="copyLink()" title="Partager le lien">
+        <img src="https://cdn.discordapp.com/attachments/1303343007214604388/1491349521387622410/bouton.png?ex=69d75ef9&is=69d60d79&hm=c27b0175cc661e4b5b1ba836d0264d3966abf7e493084579bc5feb06b0f1149c&" alt="Share">
+    </div>
+
+    <section id="home" class="hero">
+        <div class="hero-content" data-aos="fade-down">
+            <img src="https://cdn.discordapp.com/attachments/1303343007214604388/1491349296119939102/logo_kido_banniere_transparent.png?ex=69d75ec4&is=69d60d44&hm=fbbd6fbc97196b5031f8e1e66d3a96a0e77e1a851b15dabda7e4a20e35e05566&" alt="Trame Kido Bannière" class="banniere-img">
+            <p class="hero-subtitle">TOKYO • SOCIÉTÉ NOIRE • ASTRALE • REVIVE</p>
+        </div>
+    </section>
+
+    <section id="lore" class="main-section">
+        <div class="lore-grid">
+            <a href="#details-tokyo" class="clickable-card" data-aos="fade-up">
+                <img src="https://cdn.discordapp.com/attachments/1303343007214604388/1491377414985613423/logo_armee_imperiale_noir.png?ex=69d778f4&is=69d62774&hm=46c606cba473d162ebdaefbaeae066ab2f114a5155c91bcda232cdae87b2af3c&" class="logo-img">
+                <h3>Contrôle de Tokyo</h3>
+                <p>L'assaut pour évincer la noblesse Katsuragi du pouvoir.</p>
+            </a>
+
+            <a href="#details-sn" class="clickable-card" data-aos="fade-up" data-aos-delay="100">
+                <img src="https://cdn.discordapp.com/attachments/1303343007214604388/1491335340177362974/logo_kido_demon_transparent.png?ex=69d751c4&is=69d60044&hm=08dec69476eabfcabf5da2c488a1dfafa6bd33c8e624dd8843a729f8aec54cf8&" class="logo-img">
+                <h3>Société Noire</h3>
+                <p>Réinstaurer une trame serveur pour toutes les factions.</p>
+            </a>
+
+            <a href="#details-dim" class="clickable-card" data-aos="fade-up" data-aos-delay="200">
+                <img src="https://cdn.discordapp.com/attachments/1303343007214604388/1491351337567256606/demon_up.png?ex=69d760aa&is=69d60f2a&hm=43b6ad336ddf96f5b248539a557c570823bfbf0ca8fb52e4ba9d2f7268725715&" class="logo-img">
+                <h3>Dimension</h3>
+                <p>Manipulation de la réalité et visions astrales du passé lointain.</p>
+            </a>
+
+            <a href="#details-revive" class="clickable-card" data-aos="fade-up" data-aos-delay="300">
+                <img src="https://cdn.discordapp.com/attachments/1303343007214604388/1491351874950004787/foudre_noir.jpg?ex=69d7612a&is=69d60faa&hm=d44c331e221ba4c6c49e978a0708325e7e2f3ea743f2627c7cd954cc857188ea&" class="logo-img logo-revive">
+                <h3>Revive</h3>
+                <p>Le rituel démoniaque ancestral. (Cliquez pour voir)</p>
+            </a>
+        </div>
+    </section>
+
+    <section id="details-tokyo" class="details-section">
+        <div class="content-box">
+            <img src="https://cdn.discordapp.com/attachments/1303343007214604388/1491349584964878336/deco.png?ex=69d75f08&is=69d60d88&hm=c2aa824bd6d7765cee586032b064b4ad3a98581936934419916035909dd223bf&" class="deco-corner">
+            <h2>OPÉRATION : CONTRÔLE DE TOKYO</h2>
+            <p>L'objectif prioritaire est de <span class="highlight">reprendre le contrôle total de Tokyo</span>. La ville est actuellement sous le joug des <span class="highlight">Katsuragi</span>, une lignée qui s'est indûment hissée au rang de la noblesse.</p>
+            <p>Pour briser cette hégémonie, une stratégie de grande envergure est lancée : le déploiement massif des <span class="highlight">Lunes Démoniaques Inférieures</span> épaulées par les <span class="highlight">Hautes Menaces</span>. Cette force de frappe coordonnée marquera le début de la reprise de la cité impériale.</p>
+            <p>L'ombre s'abattra sur Tokyo jusqu'à ce que les Katsuragi soient définitivement <span class="highlight">évincés</span>, laissant place à une nouvelle ère de domination.</p>
+            <div style="text-align: center;"><a href="#lore" class="btn-close">FERMER LE DOSSIER</a></div>
+        </div>
+    </section>
+
+    <section id="details-sn" class="details-section">
+        <div class="content-box">
+            <img src="https://cdn.discordapp.com/attachments/1303343007214604388/1491349584964878336/deco.png?ex=69d75f08&is=69d60d88&hm=c2aa824bd6d7765cee586032b064b4ad3a98581936934419916035909dd223bf&" class="deco-corner">
+            <h2>PROJET : REPRISE DE LA SOCIÉTÉ NOIRE</h2>
+            <p>Le but derrière l'idée de reprendre la <span class="highlight">Société Noire</span> est de réinstaurer une trame serveur globale via des récompenses exclusives, des <span class="highlight">Lieux de Mission</span> inédits ou des <span class="highlight">Artefacts Uniques</span>.</p>
+            <p>Retour des <span class="highlight">ventes aux enchères</span> avec le personnage de <span class="highlight">Kayn</span> et l'instauration de pactes pour récupérer certains objets.</p>
+            <p>Pour le QG, l'idée est d'utiliser le <span class="highlight">Quartier des Plaisirs</span> ou d'organiser des scènes dans les <span class="highlight">Anciennes Maps</span> pour la nostalgie chez les anciens joueurs.</p>
+            <div style="text-align: center;"><a href="#lore" class="btn-close">FERMER LE DOSSIER</a></div>
+        </div>
+    </section>
+
+    <section id="details-dim" class="details-section">
+        <div class="content-box">
+            <img src="https://cdn.discordapp.com/attachments/1303343007214604388/1491349584964878336/deco.png?ex=69d75f08&is=69d60d88&hm=c2aa824bd6d7765cee586032b064b4ad3a98581936934419916035909dd223bf&" class="deco-corner">
+            <h2>DIMENSION ASTRALE</h2>
+            <p>L'objectif est de créer un univers d'influence totale : la <span class="highlight">Dimension Astrale</span>. Ce monde permet de manipuler l'esprit de ceux qui y pénètrent, les plongeant dans des visions d'un passé lointain.</p>
+            <p>À l'intérieur de cette faille, il devient possible de projeter des anciennes scènes RP ou des figures historiques. C'est un lieu de <span class="highlight">manipulation pure</span> où la réalité se plie à la volonté du maître.</p>
+            <div style="text-align: center;"><a href="#lore" class="btn-close">FERMER LE DOSSIER</a></div>
+        </div>
+    </section>
+
+    <section id="details-revive" class="details-section">
+        <div class="content-box">
+            <h2>TRAILER : RITUEL REVIVE</h2>
+            <p>Découvrez le rituel ancestral qui lie les âmes aux forces démoniaques de Kido.</p>
+            <video controls poster="https://cdn.discordapp.com/attachments/1303343007214604388/1491350856514142219/BannerKidocommu1.png">
+                <source src="test_trailer_kayn.mp4" type="video/mp4">
+            </video>
+            <div style="text-align: center;"><a href="#lore" class="btn-close">FERMER LE DOSSIER</a></div>
+        </div>
+    </section>
+
+    <footer>
+        <p>&copy; 2026 TRAME ROLEPLAY • KIDO COMMUNITY</p>
+    </footer>
+
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script>
+        // AOS Initialisation avec réglages de fluidité
+        AOS.init({ 
+            duration: 1000, 
+            once: true,
+            easing: 'ease-out-quad'
+        });
+
+        const audio = document.getElementById('bg-audio');
+        const toggleBtn = document.getElementById('music-toggle');
+        const icon = document.getElementById('music-icon');
+        const label = document.getElementById('music-label');
+        const bars = document.getElementById('music-bars');
+        const volSlider = document.getElementById('volume-slider');
+        let isPlaying = false;
+
+        audio.volume = 0.5;
+
+        function toggleMusic() {
+            if (isPlaying) {
+                audio.pause();
+                icon.className = "fas fa-play";
+                label.innerText = "REPRENDRE L'AMBIANCE";
+                bars.classList.remove('playing');
+            } else {
+                audio.play().catch(e => console.log("Lecture auto bloquée"));
+                icon.className = "fas fa-pause";
+                label.innerText = "COUPER L'AMBIANCE";
+                bars.classList.add('playing');
+            }
+            isPlaying = !isPlaying;
+        }
+
+        volSlider.addEventListener('input', (e) => { audio.volume = e.target.value; });
+        toggleBtn.addEventListener('click', (e) => { e.stopPropagation(); toggleMusic(); });
+
+        document.body.addEventListener('click', function() {
+            if (!isPlaying) toggleMusic();
+        }, { once: true });
+
+        // Scroll Performance Optimisation (Passive Listener)
+        window.addEventListener('scroll', function() {
+            var nav = document.getElementById('navbar');
+            if (window.pageYOffset > 50) {
+                nav.style.padding = "10px 50px";
+                nav.style.background = "rgba(0,0,0,0.95)";
+            } else {
+                nav.style.padding = "20px 50px";
+                nav.style.background = "rgba(0,0,0,0.8)";
+            }
+        }, { passive: true });
+
+        function copyLink() {
+            navigator.clipboard.writeText(window.location.href).then(() => {
+                alert("Lien du site copié !");
+            });
+        }
+    </script>
+</body>
+</html>
